@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Levitasi Elektromagnetik</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111f32;--line:#263b55;--cyan:#48d9e8;--gold:#ffc85a;--muted:#9eb0c7;--white:#edf5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#142b46 0,#08111f 55%);font:15px/1.5 system-ui,Segoe UI,Arial;color:var(--white);padding:22px}
+main{max-width:1080px;margin:auto}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:18px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:2px;font-weight:800}.top h1{font-size:clamp(25px,4vw,38px);line-height:1.12;margin:5px 0}.sub{color:var(--muted);margin:0}.pill{border:1px solid #28616d;color:#9af4f5;background:#0d2935;padding:8px 12px;border-radius:99px;font-size:12px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr);gap:16px}.panel{background:linear-gradient(160deg,#14243a,#0e1a2b);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 15px 40px #0003}.panelhead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead b{font-size:15px}.small{font-size:12px;color:var(--muted)}canvas{width:100%;height:auto;display:block;background:linear-gradient(#0b192a,#0a1423)}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:12px 18px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.controls{padding:17px}.control{margin-bottom:20px}.labelrow{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.labelrow label{font-weight:650}.value{color:var(--cyan);font-weight:800;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan)}.hint{color:var(--muted);font-size:12px;margin-top:5px}.switchrow{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#0a1727;border:1px solid var(--line);border-radius:12px;margin:8px 0 16px}.switchrow input{width:19px;height:19px;accent-color:var(--cyan)}.buttons{display:flex;gap:9px}.btn{border:1px solid #356077;background:#123044;color:var(--white);padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}.btn.primary{background:#0c6670;border-color:#1b9aa4}.btn:hover{filter:brightness(1.18)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 17px 17px}.stat{padding:11px;background:#0a1727;border:1px solid var(--line);border-radius:12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px;font-variant-numeric:tabular-nums}.explain{margin-top:16px;padding:17px 19px}.explain h2{font-size:17px;margin:0 0 8px}.explain p{margin:6px 0;color:#c4d2e4}.formula{display:inline-block;padding:8px 12px;background:#091726;border:1px solid var(--line);border-radius:9px;color:#9af4f5;font-weight:700;margin:6px 0}.status{font-weight:750;color:var(--gold)}footer{color:var(--muted);font-size:11px;text-align:center;margin:15px 0 0}
+@media(max-width:760px){body{padding:13px}.layout{grid-template-columns:1fr}.top{align-items:flex-start}.pill{display:none}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="eyebrow">FISIKA ELEKTROMAGNETIK · SIMULASI DIGITAL</div><h1>Levitasi Elektromagnetik</h1><p class="sub">Visualisasi benda logam yang melayang karena gaya magnet melawan gravitasi.</p></div><div class="pill">MODE INTERAKTIF</div></header>
+<section class="layout">
+<div class="panel"><div class="panelhead"><b>Visualisasi sistem</b><span class="small" id="runState">● Berjalan</span></div><canvas id="scene" width="760" height="520" aria-label="Animasi elektromagnet dan bola logam"></canvas><div class="legend"><span><i class="dot" style="background:#48d9e8"></i>Medan magnet</span><span><i class="dot" style="background:#ffc85a"></i>Gaya gravitasi</span><span><i class="dot" style="background:#e9f2ff"></i>Bola logam</span></div></div>
+<aside class="panel"><div class="panelhead"><b>Panel kendali</b><span class="small">Ubah nilai</span></div><div class="controls">
+<div class="control"><div class="labelrow"><label for="current">Arus elektromagnet</label><span class="value" id="currentVal">2.00 A</span></div><input id="current" type="range" min="0" max="4" step="0.05" value="2"><div class="hint">Arus lebih besar menghasilkan gaya tarik magnet lebih kuat.</div></div>
+<div class="control"><div class="labelrow"><label for="mass">Massa benda</label><span class="value" id="massVal">20 g</span></div><input id="mass" type="range" min="10" max="40" step="1" value="20"><div class="hint">Benda yang lebih berat memerlukan gaya magnet lebih besar.</div></div>
+<div class="control"><div class="labelrow"><label for="gap">Jarak target</label><span class="value" id="gapVal">3.0 cm</span></div><input id="gap" type="range" min="2" max="5" step="0.1" value="3"><div class="hint">Jarak antara elektromagnet dan pusat benda.</div></div>
+<div class="switchrow"><div><b>Penstabil otomatis</b><div class="hint">Mengatur arus agar benda bertahan di target.</div></div><input id="auto" type="checkbox" checked aria-label="Penstabil otomatis"></div>
+<div class="buttons"><button class="btn primary" id="pause">Jeda</button><button class="btn" id="reset">Ulangi</button></div>
+</div><div class="stats"><div class="stat"><span>Arus aktual</span><strong id="actualI">2.00 A</strong></div><div class="stat"><span>Jarak aktual</span><strong id="actualGap">3.0 cm</strong></div><div class="stat"><span>Gaya magnet</span><strong id="magForce">0.20 N</strong></div><div class="stat"><span>Gaya gravitasi</span><strong id="weight">0.20 N</strong></div></div></aside>
+</section>
+<section class="panel explain"><h2>Prinsip kerja</h2><p>Arus listrik yang mengalir pada kumparan menghasilkan medan magnet. Medan magnet menarik benda feromagnetik (misalnya bola besi) ke arah elektromagnet. Benda dapat melayang ketika gaya magnet ke atas seimbang dengan gaya gravitasi ke bawah. Pada sistem nyata, sensor dan pengendali diperlukan untuk terus mengoreksi arus agar benda tetap stabil.</p><div class="formula">F magnet ≈ k I² / d² &nbsp; · &nbsp; W = m g</div><p id="statusText" class="status">Status: sistem sedang menstabilkan benda.</p><p class="small">Catatan: model ini disederhanakan untuk pembelajaran. Nilai gaya dihitung secara ilustratif, bukan hasil pengukuran alat nyata.</p></section>
+<footer>Simulasi pembelajaran · Tidak memerlukan rangkaian atau alat fisik.</footer>
+</main>
+<script>
+const c=document.getElementById('scene'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id);let running=true, gap=.03, velocity=0, current=2, mass=.02, target=.03, t=0, last=0;
+const K=.000044145; // dikalibrasi agar 2 A menahan massa 20 g pada jarak 3 cm
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function reset(){gap=.03;velocity=0;t=0;draw();updateStats()}
+function controls(){current=+$('current').value;mass=+$('mass').value/1000;target=+$('gap').value/100;$('currentVal').textContent=current.toFixed(2)+' A';$('massVal').textContent=$('mass').value+' g';$('gapVal').textContent=(target*100).toFixed(1)+' cm'}
+['current','mass','gap'].forEach(id=>$(id).addEventListener('input',()=>{controls();updateStats()}));
+$('auto').addEventListener('change',()=>{if(!$('auto').checked){$('current').value=current;controls()}});
+$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'Jeda':'Lanjutkan';$('runState').textContent=running?'● Berjalan':'Ⅱ Dijeda'};
+$('reset').onclick=()=>{reset();if(!running){running=true;$('pause').textContent='Jeda';$('runState').textContent='● Berjalan'}};
+function step(dt){let I=current;if($('auto').checked){const equilibrium=Math.sqrt(mass*9.81*target*target/K);I=clamp(equilibrium+105*(gap-target)+1.25*velocity,0,4)}let d=clamp(gap,.012,.12);let F=K*I*I/(d*d);let a=9.81-F/mass;velocity=clamp(velocity+a*dt,-1.5,1.5);gap+=velocity*dt;if(gap<.014){gap=.014;velocity=Math.max(0,velocity)}if(gap>.105){gap=.105;velocity=Math.min(0,velocity)}return {I,F}}
+function draw(){const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let cx=w/2, coilY=80, ballY=coilY+gap*4500; // pixel scale
+// subtle grid
+ctx.strokeStyle='rgba(116,157,190,.10)';ctx.lineWidth=1;for(let y=30;y<h;y+=35){ctx.beginPath();ctx.moveTo(25,y);ctx.lineTo(w-25,y);ctx.stroke()}
+// magnetic field arcs
+ctx.save();ctx.strokeStyle='rgba(72,217,232,.35)';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(cx,coilY+50,95+i*22,42+i*12,0,0,Math.PI*2);ctx.stroke()}ctx.restore();
+// electromagnet core
+ctx.fillStyle='#7e91a9';ctx.fillRect(cx-23,28,46,82);ctx.fillStyle='#b5c5d8';ctx.fillRect(cx-10,25,20,86);
+// coil winding
+for(let i=0;i<8;i++){ctx.strokeStyle=i%2?'#d77c42':'#f5b35e';ctx.lineWidth=8;ctx.beginPath();ctx.roundRect(cx-36,38+i*8,72,13,6);ctx.stroke()}
+ctx.fillStyle='#c9d7e8';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('ELEKTROMAGNET',cx,19);
+// dotted attraction lines
+ctx.setLineDash([5,8]);ctx.strokeStyle='rgba(72,217,232,.75)';ctx.lineWidth=2;for(let x of [-48,-24,0,24,48]){ctx.beginPath();ctx.moveTo(cx+x,116);ctx.lineTo(cx+x*.45,Math.max(145,ballY-22));ctx.stroke()}ctx.setLineDash([]);
+// target marker
+let targetY=coilY+target*4500;ctx.strokeStyle='rgba(72,217,232,.7)';ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(cx-155,targetY);ctx.lineTo(cx+155,targetY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#70e9ef';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('TARGET',cx+165,targetY+4);
+// gravity arrow down
+ctx.strokeStyle='#ffc85a';ctx.fillStyle='#ffc85a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx+105,ballY-7);ctx.lineTo(cx+105,ballY+54);ctx.stroke();ctx.beginPath();ctx.moveTo(cx+96,ballY+43);ctx.lineTo(cx+105,ballY+56);ctx.lineTo(cx+114,ballY+43);ctx.fill();ctx.font='bold 13px system-ui';ctx.fillText('Gravitasi',cx+121,ballY+34);
+// magnetic force arrow upward
+ctx.strokeStyle='#48d9e8';ctx.fillStyle='#48d9e8';ctx.beginPath();ctx.moveTo(cx-105,ballY-7);ctx.lineTo(cx-105,ballY-58);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-114,ballY-47);ctx.lineTo(cx-105,ballY-60);ctx.lineTo(cx-96,ballY-47);ctx.fill();ctx.fillText('Gaya magnet',cx-190,ballY-68);
+// metal ball
+let grad=ctx.createRadialGradient(cx-12,ballY-13,3,cx,ballY,31);grad.addColorStop(0,'#fff');grad.addColorStop(.35,'#cbd9e8');grad.addColorStop(.72,'#657b96');grad.addColorStop(1,'#26384e');ctx.beginPath();ctx.arc(cx,ballY,28,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#eaf5ff';ctx.lineWidth=1.5;ctx.stroke();
+ctx.textAlign='center';ctx.fillStyle='#d8e8f7';ctx.font='13px system-ui';ctx.fillText('BOLA LOGAM',cx,ballY+48);
+ctx.fillStyle='#91a8c1';ctx.font='12px system-ui';ctx.fillText('Jarak dari elektromagnet: '+(gap*100).toFixed(1)+' cm',cx,h-22);
+}
+function updateStats(){let d=clamp(gap,.012,.12),I=current;if($('auto').checked){let eq=Math.sqrt(mass*9.81*target*target/K);I=clamp(eq+105*(gap-target)+1.25*velocity,0,4)}let F=K*I*I/(d*d),W=mass*9.81;$('actualI').textContent=I.toFixed(2)+' A';$('actualGap').textContent=(gap*100).toFixed(1)+' cm';$('magForce').textContent=F.toFixed(2)+' N';$('weight').textContent=W.toFixed(2)+' N';let err=Math.abs(gap-target);$('statusText').textContent=err<.003?'Status: benda berada dekat posisi target dan relatif stabil.':gap>target?'Status: benda terlalu jauh di bawah target; gaya magnet perlu ditingkatkan.':'Status: benda terlalu dekat dengan elektromagnet; gaya magnet perlu dikurangi.'}
+function frame(ts){if(!last)last=ts;let dt=Math.min((ts-last)/1000,.04);last=ts;if(running){let n=Math.max(1,Math.ceil(dt/.008)),sub=dt/n;for(let i=0;i<n;i++)step(sub);t+=dt}draw();updateStats();requestAnimationFrame(frame)}
+controls();reset();requestAnimationFrame(frame);
+</script></body></html>
